@@ -8,18 +8,14 @@
 <link rel="icon" href="../branding/argon-32.png">
 <style>
   /* This page has no background of its own. argon.cfg makes its tab
-     see-through, so the window's frosted glass is the background. */
+     see-through, so the window's frosted glass is the background, and keeps
+     the page loaded in the background so a new tab shows it at once. */
   :root {
     --ink: #f5f7fa;
     --ink-dim: rgba(245, 247, 250, .62);
-    --ink-faint: rgba(245, 247, 250, .40);
-    --glass: rgba(255, 255, 255, .07);
-    --glass-hover: rgba(255, 255, 255, .12);
-    --glass-focus: rgba(20, 22, 27, .34);
-    --hairline: rgba(255, 255, 255, .14);
-    --edge: inset 0 1px 0 rgba(255, 255, 255, .16);  /* light catching the top edge */
+    --ink-faint: rgba(245, 247, 250, .42);
     --accent: rgba(255, 255, 255, .62);
-    --glow: rgba(205, 225, 255, .18);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
     font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     color: var(--ink);
     background: transparent;
@@ -57,35 +53,76 @@
   }
   .clock .ampm { font-size: .42em; font-weight: 400; margin-left: .3em; color: var(--ink-faint); }
 
+  /* -- Liquid glass ------------------------------------------------------------
+     A thick, clear pane: a bright rim where light enters at the top, a softer
+     one where it leaves at the bottom, light trapped inside the glass, and a
+     highlight that follows the pointer (--mx, --my, set by the script). Pressed
+     buttons squash and spring back. */
+  .lg {
+    position: relative;
+    border: none;
+    color: var(--ink);
+    background:
+      radial-gradient(110% 85% at var(--mx, 28%) var(--my, 0%), rgba(255, 255, 255, .20), rgba(255, 255, 255, 0) 58%),
+      linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .035) 46%, rgba(255, 255, 255, .025) 54%, rgba(255, 255, 255, .08));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .50),
+      inset 0 -1px 0 rgba(255, 255, 255, .14),
+      inset 1px 0 0 rgba(255, 255, 255, .09),
+      inset -1px 0 0 rgba(255, 255, 255, .09),
+      inset 0 0 16px rgba(255, 255, 255, .06),
+      0 10px 26px rgba(0, 0, 0, .20),
+      0 1px 2px rgba(0, 0, 0, .22);
+    transition: transform .4s var(--spring), box-shadow .2s ease, background-color .2s ease;
+  }
+  .lg::after {
+    /* light gathering along the bottom edge, as in a real lens */
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(75% 45% at 50% 100%, rgba(255, 255, 255, .10), transparent 72%);
+    pointer-events: none;
+  }
+  .lg.press:hover { transform: scale(1.07); }
+  .lg.press:active { transform: scale(.94); transition-duration: .1s; }
+  .lg:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
   /* Search */
   .search-wrap { position: relative; width: 100%; }
   form.search {
     width: 100%;
     display: flex; align-items: center; gap: 4px;
-    height: 52px;
-    padding: 0 8px 0 6px;
-    border-radius: 16px;
-    background: var(--glass);
-    border: 1px solid var(--hairline);
-    box-shadow: var(--edge);
-    transition: box-shadow .16s ease, border-color .16s ease, background-color .16s ease;
+    height: 54px;
+    padding: 0 10px 0 7px;
+    border-radius: 27px;
   }
   form.search:focus-within {
-    border-color: var(--accent);
-    background: var(--glass-focus);
-    box-shadow: var(--edge), 0 0 0 1px var(--accent), 0 0 30px var(--glow);
+    background-color: rgba(18, 20, 25, .26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .62),
+      inset 0 -1px 0 rgba(255, 255, 255, .18),
+      inset 0 0 0 1px rgba(255, 255, 255, .22),
+      inset 0 0 20px rgba(255, 255, 255, .08),
+      0 0 34px rgba(205, 225, 255, .16),
+      0 10px 26px rgba(0, 0, 0, .22);
   }
   .engine {
     flex: none;
     display: flex; align-items: center; gap: 5px;
-    height: 38px;
-    padding: 0 7px 0 9px;
-    border: none; border-radius: 11px;
+    height: 40px;
+    padding: 0 8px 0 11px;
+    border: none; border-radius: 20px;
     background: transparent;
     color: var(--ink-faint);
     cursor: pointer;
+    transition: background-color .15s ease, transform .4s var(--spring);
   }
-  .engine:hover, .engine[aria-expanded="true"] { background: var(--glass-hover); color: var(--ink); }
+  .engine:hover, .engine[aria-expanded="true"] {
+    background: rgba(255, 255, 255, .10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .08);
+    color: var(--ink);
+  }
+  .engine:active { transform: scale(.93); transition-duration: .1s; }
   .engine:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .engine svg { width: 10px; height: 10px; }
   form.search input {
@@ -116,25 +153,28 @@
   }
   .ico.has-icon { background: none; color: transparent; }
 
-  /* Engine menu: frosted glass, like the address bar's own menu. It blurs
-     whatever of the page is under it; the window's glass shows through. */
+  /* Engine menu: frosted glass with the same rim as the buttons. */
   .engines {
     position: absolute;
-    top: 58px; left: 0;
+    top: 62px; left: 0;
     z-index: 5;
     min-width: 200px;
     padding: 6px;
-    border-radius: 12px;
-    background: rgba(26, 28, 34, .76);
-    border: 1px solid var(--hairline);
-    box-shadow: var(--edge), 0 16px 44px rgba(0, 0, 0, .40);
+    border-radius: 16px;
+    background: rgba(26, 28, 34, .74);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .30),
+      inset 0 -1px 0 rgba(255, 255, 255, .08),
+      inset 0 0 0 1px rgba(255, 255, 255, .08),
+      0 18px 46px rgba(0, 0, 0, .40);
     backdrop-filter: blur(30px) saturate(160%);
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-6px) scale(.98);
+    transform-origin: 24px 0;
     visibility: hidden;
-    transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+    transition: opacity .14s ease, transform .3s var(--spring), visibility 0s linear .14s;
   }
-  .engines.open { opacity: 1; transform: none; visibility: visible; transition: opacity .12s ease, transform .12s ease; }
+  .engines.open { opacity: 1; transform: none; visibility: visible; transition: opacity .14s ease, transform .3s var(--spring); }
   .engines .head {
     padding: 7px 10px 6px;
     color: var(--ink-dim);
@@ -145,95 +185,105 @@
     display: flex; align-items: center; gap: 12px;
     height: 34px;
     padding: 0 10px;
-    border: none; border-radius: 7px;
+    border: none; border-radius: 10px;
     background: transparent;
     color: var(--ink);
     font: 400 14px "Segoe UI", sans-serif;
     text-align: left;
     cursor: pointer;
   }
-  .engines button:hover, .engines button:focus-visible { background: rgba(255, 255, 255, .11); outline: none; }
+  .engines button:hover, .engines button:focus-visible {
+    background: rgba(255, 255, 255, .11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+    outline: none;
+  }
   .engines button[aria-checked="true"] { background: rgba(255, 255, 255, .07); }
   .engines .ico { width: 16px; height: 16px; }
 
-  /* Shortcuts: icons only, the name shows on hover */
+  /* Shortcuts: liquid glass buttons, icon only; the name shows on hover */
   .links {
     display: flex; flex-wrap: wrap; justify-content: center;
-    gap: 8px;
+    gap: 14px;
     width: 100%;
-    margin-top: 22px;
+    margin-top: 26px;
   }
   .link { position: relative; }
-  .link a, .link button.add {
+  .link > .press {
     display: grid; place-items: center;
-    width: 64px; height: 64px;
-    border-radius: 16px;
-    border: 1px solid transparent;
-    background: transparent;
+    width: 60px; height: 60px;
+    border-radius: 20px;
+    text-decoration: none;
     cursor: pointer;
-    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
   }
-  .link a:hover, .link button.add:hover { background: var(--glass-hover); border-color: var(--hairline); box-shadow: var(--edge); transform: translateY(-2px); }
-  .link a:focus-visible, .link button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .link .ico {
-    width: 40px; height: 40px;
-    border-radius: 12px;
-    font-size: 17px;
-    background: rgba(255, 255, 255, .94);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    font-size: 14px;
   }
-  .link .ico:not(.has-icon) { background: linear-gradient(145deg, hsl(var(--h, 210) 30% 82%), hsl(calc(var(--h, 210) + 30) 22% 64%)); }
-  .link .ico img { inset: 0; margin: auto; width: 62%; height: 62%; }
-  button.add .ico { background: var(--glass); color: var(--ink-dim); font-weight: 300; font-size: 24px; box-shadow: none; }
+  /* a faint light outline keeps dark logos visible on the glass */
+  .link .ico.has-icon img { filter: drop-shadow(0 0 .6px rgba(255, 255, 255, .7)) drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+  .link .add { color: var(--ink-dim); font: 200 28px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+  .link .add:hover { color: var(--ink); }
   .remove {
-    position: absolute; top: -3px; right: -3px;
+    position: absolute; top: -5px; right: -5px;
+    z-index: 1;
     width: 20px; height: 20px;
-    border: none; border-radius: 50%;
-    background: rgba(16, 18, 22, .80);
+    padding: 0;
+    border-radius: 50%;
+    background-color: rgba(22, 24, 29, .72);
     color: var(--ink-dim);
     font: 400 13px/20px "Segoe UI", sans-serif;
     cursor: pointer;
     opacity: 0;
-    transition: opacity .12s ease;
+    transform: scale(.6);
+    transition: opacity .12s ease, transform .3s var(--spring), background-color .12s ease;
   }
-  .link:hover .remove, .remove:focus-visible { opacity: 1; }
-  .remove:hover { color: #fff; background: rgba(220, 60, 60, .80); }
+  .link:hover .remove, .remove:focus-visible { opacity: 1; transform: none; }
+  .remove:hover { color: #fff; background-color: rgba(220, 60, 60, .82); }
 
   /* Add-shortcut dialog */
   dialog {
     width: min(360px, 90vw);
-    border: 1px solid var(--hairline);
-    border-radius: 16px;
+    border: none;
+    border-radius: 22px;
     padding: 20px;
-    background: rgba(28, 30, 36, .90);
+    background: rgba(28, 30, 36, .86);
     color: var(--ink);
-    box-shadow: var(--edge), 0 24px 70px rgba(0, 0, 0, .50);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .32),
+      inset 0 -1px 0 rgba(255, 255, 255, .08),
+      inset 0 0 0 1px rgba(255, 255, 255, .08),
+      0 24px 70px rgba(0, 0, 0, .50);
   }
   dialog::backdrop { background: rgba(8, 9, 12, .30); }
   dialog input {
-    width: 100%; height: 38px;
+    width: 100%; height: 40px;
     margin-top: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--hairline);
-    background: rgba(255, 255, 255, .06);
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .07);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25), inset 0 -1px 0 rgba(255, 255, 255, .08);
     color: var(--ink);
-    padding: 0 12px;
+    padding: 0 16px;
     font: 400 14px "Segoe UI", sans-serif;
     outline: none;
   }
   dialog input:first-of-type { margin-top: 0; }
   dialog input::placeholder { color: var(--ink-faint); }
-  dialog input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  dialog input:focus { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25), 0 0 0 1px var(--accent); }
   dialog .error { color: #fca5a5; font-size: 12px; min-height: 16px; margin-top: 8px; }
   dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 10px 0 0; }
   dialog menu button {
-    height: 34px; padding: 0 16px;
-    border-radius: 10px; border: 1px solid var(--hairline);
-    background: rgba(255, 255, 255, .06); color: var(--ink);
+    height: 36px; padding: 0 18px;
+    border-radius: 18px;
     font: 600 13px "Segoe UI", sans-serif; cursor: pointer;
   }
-  dialog menu button.primary { background: rgba(255, 255, 255, .92); color: #0c0e12; border-color: transparent; }
-  dialog menu button:hover { filter: brightness(1.12); }
+  dialog menu button.primary { background: rgba(255, 255, 255, .92); color: #0c0e12; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg, .engine, .engines, .remove { transition-duration: 0s !important; }
+    .lg.press:hover, .lg.press:active { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -244,7 +294,7 @@
     <div class="clock" id="clock" aria-live="off"></div>
 
     <div class="search-wrap">
-      <form class="search" id="search" role="search" autocomplete="off">
+      <form class="search lg" id="search" role="search" autocomplete="off">
         <button type="button" class="engine" id="engine" aria-haspopup="menu" aria-expanded="false" aria-controls="engines">
           <span class="ico" id="engine-ico"></span>
           <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -263,7 +313,7 @@
       <input id="add-url" placeholder="Address" aria-label="Address" required>
       <div class="error" id="add-error"></div>
       <menu>
-        <button type="button" id="add-cancel">Cancel</button>
+        <button type="button" class="lg" id="add-cancel">Cancel</button>
         <button type="submit" class="primary">Add</button>
       </menu>
     </form>
@@ -306,8 +356,8 @@ const store = {
 };
 
 /* -- Icons --
-   Each site's own icon, found by DuckDuckGo's icon service. Until it arrives
-   (or when offline) the site's initial shows on a coloured square. */
+   Each site's own icon, found by DuckDuckGo's icon service (kept in the disk
+   cache for 30 days). Until it arrives, or offline, the site's initial shows. */
 function hue(text) {
   let h = 0;
   for (const ch of text) h = (h * 31 + ch.codePointAt(0)) % 360;
@@ -343,11 +393,28 @@ function icon(label, host) {
   return el;
 }
 
+/* -- Liquid glass: the highlight follows the pointer -- */
+let lit = null;
+document.addEventListener("pointermove", (event) => {
+  const el = event.target.closest ? event.target.closest(".lg") : null;
+  if (lit && lit !== el) {
+    lit.style.removeProperty("--mx");
+    lit.style.removeProperty("--my");
+  }
+  lit = el;
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", ((event.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+  el.style.setProperty("--my", ((event.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+}, { passive: true });
+
 /* -- Clock -- */
 const clockEl = document.getElementById("clock");
 const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+let clockTimer = 0;
 
 function renderClock() {
+  clearTimeout(clockTimer);
   const now = new Date();
   clockEl.textContent = "";
   for (const part of timeFmt.formatToParts(now)) {
@@ -361,9 +428,13 @@ function renderClock() {
     }
   }
   // Wake again just after the next minute starts.
-  setTimeout(renderClock, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+  clockTimer = setTimeout(renderClock, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
 }
 renderClock();
+// This page waits in the background until a new tab shows it: be current then.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) renderClock();
+});
 
 /* -- Search -- */
 const form = document.getElementById("search");
@@ -371,7 +442,8 @@ const input = document.getElementById("q");
 const engineBtn = document.getElementById("engine");
 const engineIco = document.getElementById("engine-ico");
 const enginesMenu = document.getElementById("engines");
-let engineIndex = Math.max(0, ENGINES.findIndex(e => e.id === store.get("engine", "ddg")));
+const engineIndexOf = (id) => Math.max(0, ENGINES.findIndex(e => e.id === id));
+let engineIndex = engineIndexOf(store.get("engine", "ddg"));
 
 function renderEngine() {
   const e = ENGINES[engineIndex];
@@ -458,8 +530,11 @@ document.addEventListener("keydown", (event) => {
 
 /* -- Shortcuts -- */
 const linksEl = document.getElementById("links");
-let links = store.get("links", DEFAULT_LINKS);
-if (!Array.isArray(links)) links = DEFAULT_LINKS.slice();
+const loadLinks = () => {
+  const saved = store.get("links", DEFAULT_LINKS);
+  return Array.isArray(saved) ? saved : DEFAULT_LINKS.slice();
+};
+let links = loadLinks();
 
 function renderLinks() {
   linksEl.textContent = "";
@@ -468,13 +543,14 @@ function renderLinks() {
     item.className = "link";
 
     const a = document.createElement("a");
+    a.className = "lg press";
     a.href = link.url;
     a.title = link.name;
     a.setAttribute("aria-label", link.name);
     a.append(icon(link.name, hostOf(link.url)));
 
     const remove = document.createElement("button");
-    remove.className = "remove";
+    remove.className = "remove lg";
     remove.type = "button";
     remove.textContent = "×";
     remove.title = "Remove " + link.name;
@@ -493,20 +569,28 @@ function renderLinks() {
     const item = document.createElement("div");
     item.className = "link";
     const add = document.createElement("button");
-    add.className = "add";
+    add.className = "add lg press";
     add.type = "button";
     add.title = "Add shortcut";
     add.setAttribute("aria-label", "Add shortcut");
-    const plus = document.createElement("span");
-    plus.className = "ico";
-    plus.textContent = "+";
-    add.append(plus);
+    add.textContent = "+";
     add.addEventListener("click", openAddDialog);
     item.append(add);
     linksEl.append(item);
   }
 }
 renderLinks();
+
+// Changes made on the start page in another tab show up here too.
+window.addEventListener("storage", (event) => {
+  if (event.key === "argon.links") {
+    links = loadLinks();
+    renderLinks();
+  } else if (event.key === "argon.engine") {
+    engineIndex = engineIndexOf(store.get("engine", "ddg"));
+    renderEngine();
+  }
+});
 
 const dialog = document.getElementById("add-dialog");
 const addForm = document.getElementById("add-form");

@@ -358,11 +358,12 @@
      Firefox gives a pop-up the system acrylic backdrop when its appearance is
      "menupopup" (that is how context menus get it). Argon does the same for every
      panel (main menu, downloads, extensions, site info, tab previews...) and
-     for tooltips, with a light smoke tint so text stays readable.
+     for the address bar's "Search with" menu and tooltips, with a light smoke tint so text stays readable.
      Off switch: about:config -> argon.glass.popups = false. */
   @media (-moz-windows-mica-popups) {
     @media -moz-pref("argon.glass.popups") {
       panel[type="arrow"],
+      panel.searchmode-switcher-panel,
       tooltip {
         appearance: auto !important;
         -moz-default-appearance: menupopup !important;
