@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="icon" href="../branding/argon-32.png">
+<style>
+  /* This page has no background of its own. argon.cfg makes its tab
+     see-through, so the window's frosted glass is the background. */
+  :root {
+    --ink: #f5f7fa;
+    --ink-dim: rgba(245, 247, 250, .62);
+    --ink-faint: rgba(245, 247, 250, .40);
+    --glass: rgba(255, 255, 255, .07);
+    --glass-hover: rgba(255, 255, 255, .12);
+    --glass-focus: rgba(20, 22, 27, .34);
+    --hairline: rgba(255, 255, 255, .14);
+    --edge: inset 0 1px 0 rgba(255, 255, 255, .16);  /* light catching the top edge */
+    --accent: rgba(255, 255, 255, .62);
+    --glow: rgba(205, 225, 255, .18);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: transparent;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: transparent; }
+  body {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  main {
+    width: min(640px, 90vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -5vh;
+  }
+
+  .mark {
+    display: block;
+    width: 120px; height: 120px;
+    filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .32));
+    user-select: none;
+  }
+
+  .clock {
+    margin: 14px 0 26px;
+    font: 300 40px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+    color: rgba(245, 247, 250, .88);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, .35);
+  }
+  .clock .ampm { font-size: .42em; font-weight: 400; margin-left: .3em; color: var(--ink-faint); }
+
+  /* Search */
+  .search-wrap { position: relative; width: 100%; }
+  form.search {
+    width: 100%;
+    display: flex; align-items: center; gap: 4px;
+    height: 52px;
+    padding: 0 8px 0 6px;
+    border-radius: 16px;
+    background: var(--glass);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--edge);
+    transition: box-shadow .16s ease, border-color .16s ease, background-color .16s ease;
+  }
+  form.search:focus-within {
+    border-color: var(--accent);
+    background: var(--glass-focus);
+    box-shadow: var(--edge), 0 0 0 1px var(--accent), 0 0 30px var(--glow);
+  }
+  .engine {
+    flex: none;
+    display: flex; align-items: center; gap: 5px;
+    height: 38px;
+    padding: 0 7px 0 9px;
+    border: none; border-radius: 11px;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+  }
+  .engine:hover, .engine[aria-expanded="true"] { background: var(--glass-hover); color: var(--ink); }
+  .engine:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .engine svg { width: 10px; height: 10px; }
+  form.search input {
+    flex: 1; min-width: 0;
+    height: 100%;
+    border: none; outline: none; background: transparent;
+    color: var(--ink);
+    font: 400 16px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    padding: 0 8px;
+  }
+  form.search input::placeholder { color: var(--ink-faint); }
+
+  /* A site's own icon. Until it arrives (or offline) its initial shows instead. */
+  .ico {
+    position: relative;
+    flex: none;
+    display: grid; place-items: center;
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    background: linear-gradient(145deg, hsl(var(--h, 210) 30% 82%), hsl(calc(var(--h, 210) + 30) 22% 64%));
+    color: #111317;
+    font: 700 10px/1 "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  }
+  .ico img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .ico.has-icon { background: none; color: transparent; }
+
+  /* Engine menu: frosted glass, like the address bar's own menu. It blurs
+     whatever of the page is under it; the window's glass shows through. */
+  .engines {
+    position: absolute;
+    top: 58px; left: 0;
+    z-index: 5;
+    min-width: 200px;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(26, 28, 34, .76);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--edge), 0 16px 44px rgba(0, 0, 0, .40);
+    backdrop-filter: blur(30px) saturate(160%);
+    opacity: 0;
+    transform: translateY(-4px);
+    visibility: hidden;
+    transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+  }
+  .engines.open { opacity: 1; transform: none; visibility: visible; transition: opacity .12s ease, transform .12s ease; }
+  .engines .head {
+    padding: 7px 10px 6px;
+    color: var(--ink-dim);
+    font: 400 12px "Segoe UI", sans-serif;
+  }
+  .engines button {
+    width: 100%;
+    display: flex; align-items: center; gap: 12px;
+    height: 34px;
+    padding: 0 10px;
+    border: none; border-radius: 7px;
+    background: transparent;
+    color: var(--ink);
+    font: 400 14px "Segoe UI", sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .engines button:hover, .engines button:focus-visible { background: rgba(255, 255, 255, .11); outline: none; }
+  .engines button[aria-checked="true"] { background: rgba(255, 255, 255, .07); }
+  .engines .ico { width: 16px; height: 16px; }
+
+  /* Shortcuts: icons only, the name shows on hover */
+  .links {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 22px;
+  }
+  .link { position: relative; }
+  .link a, .link button.add {
+    display: grid; place-items: center;
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+  }
+  .link a:hover, .link button.add:hover { background: var(--glass-hover); border-color: var(--hairline); box-shadow: var(--edge); transform: translateY(-2px); }
+  .link a:focus-visible, .link button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .link .ico {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    font-size: 17px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  }
+  .link .ico:not(.has-icon) { background: linear-gradient(145deg, hsl(var(--h, 210) 30% 82%), hsl(calc(var(--h, 210) + 30) 22% 64%)); }
+  .link .ico img { inset: 0; margin: auto; width: 62%; height: 62%; }
+  button.add .ico { background: var(--glass); color: var(--ink-dim); font-weight: 300; font-size: 24px; box-shadow: none; }
+  .remove {
+    position: absolute; top: -3px; right: -3px;
+    width: 20px; height: 20px;
+    border: none; border-radius: 50%;
+    background: rgba(16, 18, 22, .80);
+    color: var(--ink-dim);
+    font: 400 13px/20px "Segoe UI", sans-serif;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .12s ease;
+  }
+  .link:hover .remove, .remove:focus-visible { opacity: 1; }
+  .remove:hover { color: #fff; background: rgba(220, 60, 60, .80); }
+
+  /* Add-shortcut dialog */
+  dialog {
+    width: min(360px, 90vw);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 20px;
+    background: rgba(28, 30, 36, .90);
+    color: var(--ink);
+    box-shadow: var(--edge), 0 24px 70px rgba(0, 0, 0, .50);
+  }
+  dialog::backdrop { background: rgba(8, 9, 12, .30); }
+  dialog input {
+    width: 100%; height: 38px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, .06);
+    color: var(--ink);
+    padding: 0 12px;
+    font: 400 14px "Segoe UI", sans-serif;
+    outline: none;
+  }
+  dialog input:first-of-type { margin-top: 0; }
+  dialog input::placeholder { color: var(--ink-faint); }
+  dialog input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  dialog .error { color: #fca5a5; font-size: 12px; min-height: 16px; margin-top: 8px; }
+  dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 10px 0 0; }
+  dialog menu button {
+    height: 34px; padding: 0 16px;
+    border-radius: 10px; border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, .06); color: var(--ink);
+    font: 600 13px "Segoe UI", sans-serif; cursor: pointer;
+  }
+  dialog menu button.primary { background: rgba(255, 255, 255, .92); color: #0c0e12; border-color: transparent; }
+  dialog menu button:hover { filter: brightness(1.12); }
+</style>
+</head>
+<body>
+  <main>
+    <img class="mark" src="../branding/argon-128.png"
+         srcset="../branding/argon-128.png 128w, ../branding/argon-192.png 192w, ../branding/argon-256.png 256w, ../branding/argon-384.png 384w"
+         sizes="120px" alt="" title="Argon" draggable="false">
+    <div class="clock" id="clock" aria-live="off"></div>
+
+    <div class="search-wrap">
+      <form class="search" id="search" role="search" autocomplete="off">
+        <button type="button" class="engine" id="engine" aria-haspopup="menu" aria-expanded="false" aria-controls="engines">
+          <span class="ico" id="engine-ico"></span>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input id="q" name="q" type="search" spellcheck="false" placeholder="Search" aria-label="Search or enter address">
+      </form>
+      <div class="engines" id="engines" role="menu" aria-label="Search engine"></div>
+    </div>
+
+    <nav class="links" id="links" aria-label="Shortcuts"></nav>
+  </main>
+
+  <dialog id="add-dialog" aria-label="Add shortcut">
+    <form id="add-form" method="dialog">
+      <input id="add-name" maxlength="40" placeholder="Name" aria-label="Name" required>
+      <input id="add-url" placeholder="Address" aria-label="Address" required>
+      <div class="error" id="add-error"></div>
+      <menu>
+        <button type="button" id="add-cancel">Cancel</button>
+        <button type="submit" class="primary">Add</button>
+      </menu>
+    </form>
+  </dialog>
+
+<script>
+"use strict";
+
+const ENGINES = [
+  { id: "ddg",       name: "DuckDuckGo", host: "duckduckgo.com",    url: "https://duckduckgo.com/?q=" },
+  { id: "google",    name: "Google",     host: "www.google.com",    url: "https://www.google.com/search?q=" },
+  { id: "brave",     name: "Brave",      host: "search.brave.com",  url: "https://search.brave.com/search?q=" },
+  { id: "startpage", name: "Startpage",  host: "www.startpage.com", url: "https://www.startpage.com/do/search?q=" },
+];
+
+const DEFAULT_LINKS = [
+  { name: "YouTube",   url: "https://www.youtube.com/" },
+  { name: "GitHub",    url: "https://github.com/" },
+  { name: "Wikipedia", url: "https://en.wikipedia.org/" },
+  { name: "Reddit",    url: "https://www.reddit.com/" },
+  { name: "Gmail",     url: "https://mail.google.com/" },
+];
+
+// localStorage may be unavailable for this page's origin; fall back to memory.
+const memory = new Map();
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem("argon." + key);
+      if (raw !== null) return JSON.parse(raw);
+    } catch (_) {
+      if (memory.has(key)) return memory.get(key);
+    }
+    return fallback;
+  },
+  set(key, value) {
+    memory.set(key, value);
+    try { localStorage.setItem("argon." + key, JSON.stringify(value)); } catch (_) {}
+  },
+};
+
+/* -- Icons --
+   Each site's own icon, found by DuckDuckGo's icon service. Until it arrives
+   (or when offline) the site's initial shows on a coloured square. */
+function hue(text) {
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.codePointAt(0)) % 360;
+  return h;
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch (_) { return ""; }
+}
+
+function fillIcon(el, label, host) {
+  el.textContent = (Array.from(label.trim())[0] || "?").toUpperCase();
+  el.style.setProperty("--h", hue(label.toLowerCase()));
+  el.classList.remove("has-icon");
+  if (!host) return;
+  const img = new Image();
+  img.alt = "";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => {
+    if (img.naturalWidth > 1) {
+      el.append(img);
+      el.classList.add("has-icon");
+    }
+  };
+  img.src = "https://icons.duckduckgo.com/ip3/" + encodeURIComponent(host) + ".ico";
+}
+
+function icon(label, host) {
+  const el = document.createElement("span");
+  el.className = "ico";
+  fillIcon(el, label, host);
+  return el;
+}
+
+/* -- Clock -- */
+const clockEl = document.getElementById("clock");
+const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+
+function renderClock() {
+  const now = new Date();
+  clockEl.textContent = "";
+  for (const part of timeFmt.formatToParts(now)) {
+    if (part.type === "dayPeriod") {
+      const span = document.createElement("span");
+      span.className = "ampm";
+      span.textContent = part.value;
+      clockEl.append(span);
+    } else if (!(part.type === "literal" && /^\s+$/.test(part.value))) {
+      clockEl.append(part.value);
+    }
+  }
+  // Wake again just after the next minute starts.
+  setTimeout(renderClock, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
+}
+renderClock();
+
+/* -- Search -- */
+const form = document.getElementById("search");
+const input = document.getElementById("q");
+const engineBtn = document.getElementById("engine");
+const engineIco = document.getElementById("engine-ico");
+const enginesMenu = document.getElementById("engines");
+let engineIndex = Math.max(0, ENGINES.findIndex(e => e.id === store.get("engine", "ddg")));
+
+function renderEngine() {
+  const e = ENGINES[engineIndex];
+  fillIcon(engineIco, e.name, e.host);
+  engineBtn.title = e.name;
+  engineBtn.setAttribute("aria-label", "Search engine: " + e.name);
+  enginesMenu.textContent = "";
+  const head = document.createElement("div");
+  head.className = "head";
+  head.textContent = "Search with:";
+  enginesMenu.append(head);
+  ENGINES.forEach((engine, index) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitemradio");
+    item.setAttribute("aria-checked", String(index === engineIndex));
+    item.append(icon(engine.name, engine.host), document.createTextNode(engine.name));
+    item.addEventListener("click", () => {
+      engineIndex = index;
+      store.set("engine", engine.id);
+      closeEngines();
+      renderEngine();
+      input.focus();
+    });
+    enginesMenu.append(item);
+  });
+}
+
+function openEngines() {
+  enginesMenu.classList.add("open");
+  engineBtn.setAttribute("aria-expanded", "true");
+  const current = enginesMenu.querySelector('[aria-checked="true"]');
+  if (current) current.focus();
+}
+function closeEngines() {
+  enginesMenu.classList.remove("open");
+  engineBtn.setAttribute("aria-expanded", "false");
+}
+engineBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (enginesMenu.classList.contains("open")) closeEngines(); else openEngines();
+});
+document.addEventListener("click", (event) => {
+  if (!enginesMenu.contains(event.target)) closeEngines();
+});
+enginesMenu.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  const items = [...enginesMenu.querySelectorAll("button")];
+  const at = items.indexOf(document.activeElement);
+  items[(at + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+});
+renderEngine();
+
+// Returns a URL when the text is an address rather than a search.
+function asAddress(text) {
+  const q = text.trim();
+  if (!q || /\s/.test(q)) return null;
+  if (/^https?:\/\//i.test(q)) return q;
+  if (/^localhost(:\d+)?([/?#].*)?$/i.test(q)) return "http://" + q;
+  if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?([/?#].*)?$/.test(q)) return "http://" + q;
+  if (/^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(q)) return "https://" + q;
+  return null;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const q = input.value.trim();
+  if (!q) return;
+  location.href = asAddress(q) || ENGINES[engineIndex].url + encodeURIComponent(q);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && enginesMenu.classList.contains("open")) {
+    closeEngines();
+    engineBtn.focus();
+    return;
+  }
+  if (event.key === "/" && document.activeElement !== input && !document.getElementById("add-dialog").open) {
+    event.preventDefault();
+    input.focus();
+  }
+});
+
+/* -- Shortcuts -- */
+const linksEl = document.getElementById("links");
+let links = store.get("links", DEFAULT_LINKS);
+if (!Array.isArray(links)) links = DEFAULT_LINKS.slice();
+
+function renderLinks() {
+  linksEl.textContent = "";
+  links.forEach((link, index) => {
+    const item = document.createElement("div");
+    item.className = "link";
+
+    const a = document.createElement("a");
+    a.href = link.url;
+    a.title = link.name;
+    a.setAttribute("aria-label", link.name);
+    a.append(icon(link.name, hostOf(link.url)));
+
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.title = "Remove " + link.name;
+    remove.setAttribute("aria-label", "Remove " + link.name);
+    remove.addEventListener("click", () => {
+      links.splice(index, 1);
+      store.set("links", links);
+      renderLinks();
+    });
+
+    item.append(a, remove);
+    linksEl.append(item);
+  });
+
+  if (links.length < 16) {
+    const item = document.createElement("div");
+    item.className = "link";
+    const add = document.createElement("button");
+    add.className = "add";
+    add.type = "button";
+    add.title = "Add shortcut";
+    add.setAttribute("aria-label", "Add shortcut");
+    const plus = document.createElement("span");
+    plus.className = "ico";
+    plus.textContent = "+";
+    add.append(plus);
+    add.addEventListener("click", openAddDialog);
+    item.append(add);
+    linksEl.append(item);
+  }
+}
+renderLinks();
+
+const dialog = document.getElementById("add-dialog");
+const addForm = document.getElementById("add-form");
+const addName = document.getElementById("add-name");
+const addUrl = document.getElementById("add-url");
+const addError = document.getElementById("add-error");
+
+function openAddDialog() {
+  addForm.reset();
+  addError.textContent = "";
+  dialog.showModal();
+  addName.focus();
+}
+
+document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
+
+addForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = addName.value.trim();
+  const url = asAddress(addUrl.value);
+  if (!name) { addError.textContent = "Give it a name."; return; }
+  if (!url) { addError.textContent = "That doesn't look like a web address."; return; }
+  links.push({ name, url });
+  store.set("links", links);
+  renderLinks();
+  dialog.close();
+});
+</script>
+</body>
+</html>

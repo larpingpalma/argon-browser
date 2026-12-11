@@ -1,0 +1,39 @@
+<!-- The Argon mark as a vector illustration. It stands in for Firefox's fox
+     mascot in Settings, the private window page, the sidebar and panels. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="core" x1=".22" y1=".1" x2=".78" y2=".95">
+      <stop offset="0" stop-color="#59626f"/>
+      <stop offset=".5" stop-color="#262b34"/>
+      <stop offset="1" stop-color="#0d0f13"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".2" y1=".1" x2=".8" y2=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#cfe0ff" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="248" y2="0">
+      <stop offset="0" stop-color="#eef4ff" stop-opacity=".45"/>
+      <stop offset=".73" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset=".735" stop-color="#eef4ff" stop-opacity=".34"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#d6e6ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#d6e6ff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="inside"><circle cx="128" cy="128" r="78"/></clipPath>
+  </defs>
+  <g transform="rotate(-26 128 128)" fill="none" stroke-linecap="round">
+    <path d="M8.2 128A119.8 38.4 0 0 1 247.8 128" stroke="#0a0c10" stroke-opacity=".35" stroke-width="14"/>
+    <path d="M8.2 128A119.8 38.4 0 0 1 247.8 128" stroke="#eef4ff" stroke-opacity=".32" stroke-width="9"/>
+  </g>
+  <circle cx="128" cy="128" r="78" fill="url(#core)"/>
+  <circle cx="128" cy="128" r="76.8" fill="none" stroke="url(#rim)" stroke-width="2.4"/>
+  <g transform="rotate(-26 128 128)" fill="none">
+    <path d="M8.2 128A119.8 38.4 0 0 0 247.8 128" stroke="#07080b" stroke-opacity=".85" stroke-width="20" clip-path="url(#inside)"/>
+    <path d="M8.2 128A119.8 38.4 0 0 0 247.8 128" stroke="#0a0c10" stroke-opacity=".4" stroke-width="16"/>
+    <path d="M8.2 128A119.8 38.4 0 0 0 247.8 128" stroke="url(#tail)" stroke-width="11"/>
+  </g>
+  <circle cx="193.4" cy="133.8" r="26" fill="url(#glow)"/>
+  <circle cx="193.4" cy="133.8" r="10.5" fill="#fff"/>
+</svg>

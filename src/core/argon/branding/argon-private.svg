@@ -1,0 +1,25 @@
+<!-- Argon's private-window mark: the Argon mark inverted, a pale frosted core
+     with a dark orbit. Replaces Firefox's private-browsing mask. Strokes are
+     heavy so it reads at 16 px (tab icon, toolbar indicator). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="core" x1=".22" y1=".1" x2=".78" y2=".95">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#9ba7b9"/>
+    </linearGradient>
+    <clipPath id="inside"><circle cx="128" cy="128" r="84"/></clipPath>
+  </defs>
+  <g transform="rotate(-26 128 128)" fill="none">
+    <path d="M10 128A118 40 0 0 1 246 128" stroke="#f4f7fb" stroke-opacity=".55" stroke-width="22"/>
+    <path d="M10 128A118 40 0 0 1 246 128" stroke="#14171d" stroke-width="13"/>
+  </g>
+  <circle cx="128" cy="128" r="84" fill="url(#core)"/>
+  <circle cx="128" cy="128" r="81" fill="none" stroke="#14171d" stroke-opacity=".35" stroke-width="5"/>
+  <g transform="rotate(-26 128 128)" fill="none">
+    <path d="M10 128A118 40 0 0 0 246 128" stroke="#ffffff" stroke-width="30" clip-path="url(#inside)"/>
+    <path d="M10 128A118 40 0 0 0 246 128" stroke="#f4f7fb" stroke-opacity=".55" stroke-width="22"/>
+    <path d="M10 128A118 40 0 0 0 246 128" stroke="#14171d" stroke-width="15"/>
+  </g>
+  <circle cx="193.3" cy="135.4" r="25" fill="#ffffff"/>
+  <circle cx="193.3" cy="135.4" r="16" fill="#14171d"/>
+</svg>

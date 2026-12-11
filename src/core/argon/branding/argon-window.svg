@@ -1,0 +1,15 @@
+<!-- A window with the Argon mark in its corner (Settings > Home). The window
+     outline is Firefox's window-firefox.svg (MPL 2.0); the fox is replaced. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="14" viewBox="0 0 16 14" fill="context-fill" fill-opacity="context-fill-opacity">
+  <path d="M12 0c1.103 0 2 .897 2.001 2v2.985a1.4 1.4 0 0 0-.444-.2l-.141-.033-.165-.003h-.006a1.4 1.4 0 0 0-.744.228c-.014.009-.029.012-.042.021L12.456 5H1.5v4c0 .275.225.5.5.5h4.883c-.053.394-.073.8-.042 1.215q.012.139.036.285H2c-1.103 0-2-.897-2-2V2C0 .897.897 0 2 0zM2 1.5c-.275 0-.5.225-.5.5v1.5h11V2c0-.275-.225-.5-.5-.5z"/>
+  <g transform="translate(11.8 10.2) scale(.52) translate(-8 -8)">
+    <mask id="cut">
+      <rect width="16" height="16" fill="#fff"/>
+      <path d="M.51 8A7.49 2.4 0 0 0 15.49 8" transform="rotate(-26 8 8)" fill="none" stroke="#000" stroke-width="3.4"/>
+      <circle cx="12.09" cy="8.36" r="2.8" fill="#000"/>
+    </mask>
+    <circle cx="8" cy="8" r="4.9" mask="url(#cut)"/>
+    <ellipse cx="8" cy="8" rx="7.49" ry="2.4" transform="rotate(-26 8 8)" fill="none" stroke="context-fill" stroke-opacity="context-fill-opacity" stroke-width="1.6"/>
+    <circle cx="12.09" cy="8.36" r="1.8"/>
+  </g>
+</svg>

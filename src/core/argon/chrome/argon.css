@@ -1,0 +1,470 @@
+/*
+ * Argon - interface stylesheet.
+ * Registered by argon.cfg as a user-level sheet, so declarations need !important
+ * to win over Firefox's own (author-level) rules, exactly like userChrome.css.
+ * Variable names match Firefox 161 (checked against its browser-colors.css,
+ * urlbar.css, tabs.css and popup.css).
+ *
+ * Idea: the whole window is clear, colourless frosted glass (Windows acrylic).
+ * Surfaces are lighter panes with a bright top edge, the way real glass catches
+ * light, and each page floats on the glass as a rounded island.
+ */
+
+/* ======================================================================== */
+/*  Everywhere Firefox draws its own UI: one neutral accent, glass dialogs  */
+/*  (first in the file, so the blocks below can refine it)                  */
+/* ======================================================================== */
+@-moz-document url-prefix("chrome://"), url-prefix("about:") {
+  /* Firefox's built-in violet accent becomes Argon's icy white. */
+  :root {
+    --color-accent-primary: light-dark(#2f3640, #e3edff) !important;
+    --color-accent-primary-hover: light-dark(#1f252d, #ffffff) !important;
+    --color-accent-primary-active: light-dark(#12161b, #cbdcf5) !important;
+    --color-accent-primary-selected: light-dark(#2f3640, #e3edff) !important;
+    --button-text-color-primary: light-dark(#ffffff, #0c0e12) !important;
+    --button-text-color-primary-hover: light-dark(#ffffff, #0c0e12) !important;
+    --button-text-color-primary-active: light-dark(#ffffff, #0c0e12) !important;
+    accent-color: light-dark(#2f3640, #e3edff) !important;
+  }
+  /* A dialog shown inside a tab or inside Settings: its page is transparent so
+     the frosted dialog box behind it (styled below) shows through. */
+  :root[subdialog],
+  :root[subdialog] > dialog,
+  :root[subdialog] > body {
+    background: transparent !important;
+  }
+}
+
+/* ======================================================================== */
+/*  Browser window                                                          */
+/* ======================================================================== */
+@-moz-document url("chrome://browser/content/browser.xhtml") {
+
+  :root {
+    --argon-ink: #f4f6fa;
+    --argon-ink-dim: rgba(244, 246, 250, .64);
+    --argon-ice: #e3edff;                        /* the one accent: icy white */
+    --argon-focus: rgba(255, 255, 255, .55);
+    --argon-glow: rgba(205, 225, 255, .22);
+    --argon-frame: #16181d;                      /* opaque when acrylic is unavailable */
+    --argon-surface: rgba(255, 255, 255, .08);
+    --argon-surface-hover: rgba(255, 255, 255, .13);
+    --argon-surface-active: rgba(255, 255, 255, .19);
+    --argon-hairline: rgba(255, 255, 255, .14);
+    --argon-edge: inset 0 1px 0 rgba(255, 255, 255, .16);   /* light catching the top edge */
+    --argon-panel: rgba(30, 32, 38, .97);
+    --argon-glass: rgba(32, 34, 41, .78);        /* popovers that blur what is under them */
+    --argon-page: #111317;
+    --argon-radius: 10px;
+    --argon-gap: 7px;
+
+    /* Toolbox and toolbars */
+    --toolbox-background-color: transparent !important;
+    --toolbox-background-color-inactive: transparent !important;
+    --toolbox-background-image: none !important;
+    --toolbox-text-color: var(--argon-ink) !important;
+    --toolbox-text-color-inactive: var(--argon-ink-dim) !important;
+    --toolbar-background-color: transparent !important;
+    --toolbar-text-color: var(--argon-ink) !important;
+    --chrome-content-separator-color: transparent !important;
+
+    /* Tabs */
+    --tab-background-color-selected: var(--argon-surface-active) !important;
+    --tab-background-color-hover: var(--argon-surface-hover) !important;
+    --tab-text-color: var(--argon-ink-dim) !important;
+    --tab-text-color-hover: var(--argon-ink) !important;
+    --tab-text-color-selected: #fff !important;
+    --tab-border-radius: 8px !important;
+    --tab-icon-fill-loading: var(--argon-ice) !important;
+
+    /* Toolbar buttons */
+    --toolbarbutton-border-radius: 8px !important;
+    --toolbarbutton-background-color-hover: var(--argon-surface-hover) !important;
+    --toolbarbutton-background-color-active: var(--argon-surface-active) !important;
+    --toolbarbutton-icon-fill-attention: var(--argon-ice) !important;
+
+    /* Address bar */
+    --toolbar-field-background-color: var(--argon-surface) !important;
+    --toolbar-field-background-color-focus: var(--argon-glass) !important;
+    --toolbar-field-border-color: var(--argon-hairline) !important;
+    --toolbar-field-border-color-focus: var(--argon-focus) !important;
+    --toolbar-field-text-color: var(--argon-ink) !important;
+    --toolbar-field-text-color-focus: #fff !important;
+    --urlbar-box-background-color: var(--argon-surface) !important;
+    --urlbar-box-background-color-hover: var(--argon-surface-hover) !important;
+    --urlbar-box-background-color-active: var(--argon-surface-active) !important;
+    --urlbar-box-background-color-focus: var(--argon-surface-hover) !important;
+    --urlbarview-background-color-selected: rgba(255, 255, 255, .16) !important;
+    --urlbarview-text-color-selected: #fff !important;
+    --urlbarview-background-color-hover: var(--argon-surface-hover) !important;
+    --urlbarview-separator-color: var(--argon-hairline) !important;
+
+    /* Panels (main menu, downloads, extension popups) */
+    --panel-background-color: var(--argon-panel) !important;
+    --panel-text-color: var(--argon-ink) !important;
+    --panel-border-color: var(--argon-hairline) !important;
+
+    /* Buttons, accents, focus */
+    --button-background-color-primary: rgba(255, 255, 255, .90) !important;
+    --button-background-color-primary-hover: #fff !important;
+    --button-background-color-primary-active: rgba(255, 255, 255, .78) !important;
+    --button-text-color-primary: #0c0e12 !important;
+    --button-text-color-primary-hover: #0c0e12 !important;
+    --button-text-color-primary-active: #0c0e12 !important;
+    --color-accent-primary: var(--argon-ice) !important;
+    --color-accent-primary-hover: #fff !important;
+    --color-accent-primary-active: #cbdcf5 !important;
+    --focus-outline-color: var(--argon-focus) !important;
+
+    /* Behind pages: the window's glass (the start page is see-through) */
+    --tabpanel-background-color: transparent !important;
+    --sidebar-background-color: rgba(255, 255, 255, .04) !important;
+    accent-color: var(--argon-ice) !important;
+  }
+
+  /* Windows 11 acrylic: the blurred desktop shows through a thin smoke tint. */
+  @media (-moz-windows-mica) {
+    :root {
+      --argon-frame: rgba(20, 22, 27, .24);
+    }
+  }
+
+  /* -- The frame ---------------------------------------------------------- */
+  :root {
+    background-color: var(--argon-frame) !important;
+  }
+  #navigator-toolbox,
+  #browser {
+    background: transparent !important;
+    border: none !important;
+  }
+  #TabsToolbar,
+  #nav-bar,
+  #PersonalToolbar {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #nav-bar {
+    padding-inline: 4px !important;
+  }
+  .titlebar-spacer[type="pre-tabs"] {
+    display: none !important;
+  }
+  /* Text on clear glass: a soft shadow keeps it readable over bright wallpapers. */
+  #TabsToolbar .tab-label,
+  #nav-bar toolbarbutton .toolbarbutton-text,
+  #identity-box.chromeUI #identity-icon-box::after {
+    text-shadow: 0 0 6px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .35) !important;
+  }
+
+  /* -- Pages float on the glass ------------------------------------------- */
+  #tabbrowser-tabbox {
+    margin: 0 var(--argon-gap) var(--argon-gap) !important;
+    border-radius: var(--argon-radius) !important;
+    overflow: clip !important;
+    background: transparent !important;
+    box-shadow: 0 0 0 1px var(--argon-hairline), 0 12px 34px rgba(0, 0, 0, .36) !important;
+  }
+  #sidebar-box:not([hidden]) ~ #tabbrowser-tabbox,
+  #sidebar-main:not([hidden]) ~ #tabbrowser-tabbox {
+    margin-inline-start: 0 !important;
+  }
+  #sidebar-box {
+    background: transparent !important;
+  }
+  /* Edge to edge in fullscreen and for fullscreen video. */
+  :root[inFullscreen] #tabbrowser-tabbox,
+  :root[inDOMFullscreen] #tabbrowser-tabbox,
+  :root[sizemode="fullscreen"] #tabbrowser-tabbox {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* -- Tabs: panes of glass --------------------------------------------------- */
+  .tabbrowser-tab {
+    padding-inline: 2px !important;
+  }
+  .tab-background {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    /* Firefox clips the top background layer to the border area; with no border
+       that would hide Argon's glint, so clip to the padding box instead. */
+    background-clip: padding-box !important;
+    background-origin: padding-box !important;
+    margin-block: 5px !important;
+    border-radius: 8px !important;
+    transition: background-color .15s ease, box-shadow .15s ease !important;
+  }
+  .tabbrowser-tab:hover .tab-background {
+    background-color: var(--argon-surface-hover) !important;
+    box-shadow: var(--argon-edge) !important;
+  }
+  .tabbrowser-tab:is([selected], [visuallyselected]) .tab-background {
+    background-color: var(--argon-surface-active) !important;
+    box-shadow: var(--argon-edge), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 4px 14px rgba(0, 0, 0, .26) !important;
+  }
+
+  /* -- Loading: Argon's own animation ------------------------------------------
+     1. Orbit: in the icon spot an electron, trailing a fading tail, circles its
+        nucleus. Dim and unhurried while connecting; bright and quick once data
+        arrives (Firefox sets [progress] then).
+     2. Glint: a band of light passes across the glass tab, like light moving
+        across a pane.
+     3. Settle: when the page is done, one last sheen crosses the tab. */
+  :root[sessionrestored] .tab-throbber[busy] {
+    position: relative !important;
+    overflow: visible !important;
+  }
+  :root[sessionrestored] .tab-throbber[busy]::before,
+  :root[sessionrestored] .tab-throbber[busy]::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 50% !important;
+    fill: none !important;
+    transform-origin: 50% 50% !important;
+    animation: argon-orbit 1.6s linear infinite !important;
+  }
+  /* electron (top) + nucleus (centre) */
+  :root[sessionrestored] .tab-throbber[busy]::before {
+    background:
+      radial-gradient(circle at 50% 12%, #fff 0 1.7px, transparent 2.2px),
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .75) 0 1.6px, transparent 2.1px) !important;
+    opacity: .55 !important;
+  }
+  /* orbit ring with the electron's fading tail */
+  :root[sessionrestored] .tab-throbber[busy]::after {
+    background: conic-gradient(rgba(255, 255, 255, .10), rgba(255, 255, 255, .10) 55%, rgba(255, 255, 255, .85) 99.5%, rgba(255, 255, 255, .10)) !important;
+    mask: radial-gradient(circle, transparent 0 5.2px, #000 5.5px 6.6px, transparent 6.9px) !important;
+    opacity: .55 !important;
+  }
+  :root[sessionrestored] .tab-throbber[busy][progress]::before,
+  :root[sessionrestored] .tab-throbber[busy][progress]::after {
+    opacity: 1 !important;
+    animation-duration: .8s !important;
+  }
+  @keyframes argon-orbit {
+    to { transform: rotate(1turn); }
+  }
+
+  /* The band is a layer three tabs wide that slides across. Moving it with a
+     transform lets the compositor run the animation: nothing is repainted
+     per frame, the browser's main thread is left alone while pages load. */
+  .tabbrowser-tab[busy] .tab-background {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .tabbrowser-tab[busy] .tab-background::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 300% !important;
+    background-image: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .16) 50%, transparent 62%) !important;
+    pointer-events: none !important;
+    animation: argon-glint 1.7s ease-in-out infinite !important;
+  }
+  @keyframes argon-glint {
+    from { transform: translateX(-66.6667%); }
+    to   { transform: translateX(0); }
+  }
+
+  .tab-loading-burst[bursting]::before {
+    width: 100% !important;
+    margin: 0 !important;
+    clip-path: none !important;
+    transform: none !important;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, .22) 50%, transparent 80%) !important;
+    animation: argon-settle .5s ease-out forwards !important;
+  }
+  @keyframes argon-settle {
+    from { opacity: 1; translate: -60% 0; }
+    to   { opacity: 0; translate: 60% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabbrowser-tab[busy] .tab-background::before { animation: none !important; display: none !important; }
+    .tab-loading-burst[bursting]::before { animation: none !important; opacity: 0 !important; }
+  }
+
+  /* -- Half-life: unused tabs fade, then sleep (argon.cfg sets the levels) - */
+  .tabbrowser-tab .tab-content {
+    transition: opacity .6s ease, filter .6s ease !important;
+  }
+  .tabbrowser-tab[argon-decay="1"] .tab-content { opacity: .82 !important; }
+  .tabbrowser-tab[argon-decay="2"] .tab-content { opacity: .64 !important; }
+  .tabbrowser-tab[argon-decay="3"] .tab-content,
+  .tabbrowser-tab[pending]:not([selected], [visuallyselected]) .tab-content {
+    opacity: .48 !important;
+    filter: grayscale(1) !important;
+  }
+  .tabbrowser-tab:hover .tab-content {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  /* -- Address bar ---------------------------------------------------------- */
+  .urlbar-background {
+    border-radius: 10px !important;
+    box-shadow: var(--argon-edge) !important;
+    transition: box-shadow .18s ease, background-color .18s ease !important;
+  }
+  .urlbar[focused] > .urlbar-background {
+    box-shadow: var(--argon-edge), 0 0 0 1px var(--argon-focus), 0 0 22px var(--argon-glow) !important;
+    outline: none !important;
+  }
+  .urlbar[popover-open] > .urlbar-background,
+  .urlbarView {
+    background-color: var(--argon-glass) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+  }
+  .urlbarView-row[selected] {
+    border-radius: 8px !important;
+  }
+  #identity-box,
+  #trust-icon-container,
+  #tracking-protection-icon-container {
+    border-radius: 8px !important;
+  }
+  /* Firefox's own promotions, which with Argon's name would read "Get Argon
+     for Android or iOS" and "Share Argon" (they lead to Firefox downloads). */
+  #PanelUI-fxa-menu-get-firefox-mobile,
+  [id$="menu_referralsPage"],
+  #appMenu-referrals-button,
+  #appMenu-referrals-separator {
+    display: none !important;
+  }
+
+  /* -- Toolbar buttons -------------------------------------------------------- */
+  #nav-bar toolbarbutton {
+    transition: background-color .15s ease !important;
+  }
+
+  /* -- Menus: Windows draws them as acrylic; Argon softens the highlight ------ */
+  menupopup :is(menuitem, menu)[_moz-menuactive]:not([disabled]) {
+    background-color: rgba(255, 255, 255, .14) !important;
+    color: #fff !important;
+  }
+
+  /* -- Panels and tooltips: the same Windows acrylic as menus ------------------
+     Firefox gives a pop-up the system acrylic backdrop when its appearance is
+     "menupopup" (that is how context menus get it). Argon does the same for every
+     panel (main menu, downloads, extensions, site info, tab previews...) and
+     for tooltips, with a light smoke tint so text stays readable.
+     Off switch: about:config -> argon.glass.popups = false. */
+  @media (-moz-windows-mica-popups) {
+    @media -moz-pref("argon.glass.popups") {
+      panel[type="arrow"],
+      tooltip {
+        appearance: auto !important;
+        -moz-default-appearance: menupopup !important;
+        /* The backdrop draws the border, shadow and rounded corners. */
+        --panel-border-color: transparent !important;
+        --panel-box-shadow-margin: 0px !important;
+        --panel-border-radius: 0px !important;
+        --panel-background-color: rgba(26, 28, 34, .34) !important;
+      }
+      tooltip {
+        background-color: rgba(26, 28, 34, .34) !important;
+        color: var(--argon-ink) !important;
+        border: none !important;
+        padding: 4px 8px !important;
+      }
+    }
+  }
+
+  /* -- Dialogs over a tab (alerts, permission prompts, print, clear data) ----- */
+  .dialogBox:not(.spotlightBox) {
+    background-color: rgba(32, 34, 41, .86) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+    border-radius: 12px !important;
+    outline-color: var(--argon-hairline) !important;
+    box-shadow: var(--argon-edge), 0 18px 50px rgba(0, 0, 0, .45) !important;
+  }
+
+  /* -- Small things ------------------------------------------------------------ */
+  #statuspanel-label {
+    border-radius: 8px !important;
+    border: 1px solid var(--argon-hairline) !important;
+    background-color: var(--argon-glass) !important;
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    color: var(--argon-ink) !important;
+    margin: 0 6px 6px !important;
+  }
+  findbar {
+    background: var(--argon-glass) !important;
+    backdrop-filter: blur(24px) saturate(150%) !important;
+    border-top: 1px solid var(--argon-hairline) !important;
+  }
+}
+
+/* ======================================================================== */
+/*  Built-in pages: frosted glass over your blurred wallpaper               */
+/*  (resource://argon-user/wallpaper is copied there by argon.cfg)          */
+/* ======================================================================== */
+@-moz-document url-prefix("about:preferences"), url-prefix("about:settings"),
+               url-prefix("about:addons"), url-prefix("about:policies"),
+               url-prefix("about:downloads"), url-prefix("about:config"),
+               url-prefix("about:profiles"), url-prefix("about:support"),
+               url-prefix("about:logins"), url-prefix("about:protections"),
+               url-prefix("about:processes"), url-prefix("about:about"),
+               url-prefix("about:neterror"), url-prefix("about:certerror"),
+               url-prefix("about:sessionrestore"), url-prefix("about:robots") {
+  :root {
+    --background-color-canvas: transparent !important;
+    --in-content-page-background: transparent !important;
+    --background-color-box: rgba(255, 255, 255, .07) !important;
+    --in-content-box-background: rgba(255, 255, 255, .07) !important;
+    --color-accent-primary: #e3edff !important;
+    --color-accent-primary-hover: #fff !important;
+    --color-accent-primary-active: #cbdcf5 !important;
+    --button-background-color-primary: rgba(255, 255, 255, .90) !important;
+    --button-background-color-primary-hover: #fff !important;
+    --button-background-color-primary-active: rgba(255, 255, 255, .78) !important;
+    --button-text-color-primary: #0c0e12 !important;
+    --button-text-color-primary-hover: #0c0e12 !important;
+    --button-text-color-primary-active: #0c0e12 !important;
+    --focus-outline-color: rgba(255, 255, 255, .6) !important;
+    accent-color: #e3edff !important;
+    background: #101216 !important;
+  }
+  :root::before {
+    content: "";
+    position: fixed;
+    inset: -80px;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(10, 11, 14, .42), rgba(10, 11, 14, .60)),
+      url("resource://argon-user/wallpaper") center / cover no-repeat,
+      radial-gradient(120% 90% at 50% 0%, #1c1f26, #0b0c10);
+    filter: blur(48px) saturate(125%);
+  }
+  body {
+    background: transparent !important;
+  }
+  /* Dialogs inside Settings (fonts, languages, clear data...) */
+  .dialogBox:not(.spotlightBox) {
+    background-color: rgba(32, 34, 41, .86) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+    border-radius: 12px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 18px 50px rgba(0, 0, 0, .45) !important;
+  }
+}
+
+/* -- Private window page: Argon's private mark (argon.cfg) and neutral glass
+      instead of Firefox's violet search field. ------------------------------ */
+@-moz-document url-prefix("about:privatebrowsing") {
+  content-search-handoff-ui {
+    --content-search-handoff-ui-background-color: rgba(255, 255, 255, .08) !important;
+    --content-search-handoff-ui-unfocused-border-color: rgba(255, 255, 255, .16) !important;
+  }
+}
