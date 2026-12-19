@@ -72,31 +72,14 @@ All settings are defaults, not locks: change anything in Settings or `about:conf
 
 - **Windows 10 or 11.** The glass needs Windows 11; on Windows 10 the frame is solid dark
   grey.
-- **Visual Studio 2022** (the free Build Tools are enough) with the **Desktop development
-  with C++** workload, to compile the launcher.
-- An internet connection for the first build, to download Firefox and uBlock Origin.
 
-## Build and run
+## Install
 
-From the project folder, in PowerShell:
-
-```powershell
-.\build.ps1
-```
-
-Then start `dist\Argon\Argon.exe`. Use `.\build.ps1 -Shortcut` to also add Argon to the
-Start menu.
-
-The build:
-
-1. downloads the latest official Firefox and refuses any installer that isn't validly
-   signed by Mozilla;
-2. downloads uBlock Origin from addons.mozilla.org;
-3. draws the Argon logo and compiles `Argon.exe` with MSVC;
-4. assembles everything in `dist\Argon`.
-
-Downloads are cached in `.cache`. Re-run `.\build.ps1` any time to update; your profile is
-kept.
+Download **`ArgonSetup.exe`** from the
+[Releases](https://github.com/larpingpalma/argon-browser/releases/latest) page and run it to
+install Argon for the current user (with Start menu and Apps & features integration). You can
+also optionally import bookmarks, history, passwords, autofill, payment cards, and cookies
+from another browser during setup.
 
 ## Settings worth knowing
 
@@ -135,10 +118,10 @@ troubleshooting pages.
 
 ```text
 .
-├── build.ps1                        Builds dist\Argon
 └── src/
     ├── branding/make-icon.ps1       Draws the Argon logo (.ico and .png, normal and private)
     ├── launcher/argon.cpp, .rc      Argon.exe: native C++ launcher (static CRT)
+    ├── setup/                       ArgonSetup.exe: native C++ installer wizard
     └── core/                        Copied over the Firefox install
         ├── argon.cfg                Engine prefs and privileged setup
         ├── defaults/pref/autoconfig.js   Loads argon.cfg
