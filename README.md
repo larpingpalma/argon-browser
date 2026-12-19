@@ -1,61 +1,170 @@
 # Argon Browser
 
-A fast, private, frosted-glass browser built on Firefox. Element 18: inert to trackers.
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+[![Engine: Firefox](https://img.shields.io/badge/Engine-Firefox%20(latest%20release)-FF7139?logo=firefoxbrowser&logoColor=white)](https://www.mozilla.org/firefox/)
+![Launcher: C++](https://img.shields.io/badge/Launcher-C%2B%2B%20(MSVC)-00599C?logo=cplusplus&logoColor=white)
+[![uBlock Origin built in](https://img.shields.io/badge/uBlock%20Origin-built%20in-800000)](https://github.com/gorhill/uBlock)
+![Telemetry: off](https://img.shields.io/badge/Telemetry-off-2E7D32)
+
+**A fast, private, frosted-glass browser built on Firefox. Element 18: inert to trackers.**
+
+Argon takes the official Firefox release and gives it a different body: the whole window is
+clear Windows 11 glass, uBlock Origin is built in and locked on, background services and
+telemetry are switched off, and unused tabs fade away and sleep on their own. It never
+edits Firefox's own files, so Firefox's updater keeps the engine patched and Argon survives
+every update.
+
+> **Built with AI assistance.** This project was "vibecoded": designed, implemented and
+> documented through an iterative conversation with Claude. It is a real, tested browser
+> build, but it is also an experiment in what can be built that way, so read the code with
+> that in mind, and please open an issue if you find something odd.
+
+## Features
+
+- **uBlock Origin built in.** Bundled for an instant offline first run, locked on by policy,
+  enabled in private windows, with its button pinned to the toolbar.
+- **Frosted glass everywhere.** Clear, colourless Windows 11 acrylic across the whole window
+  frame, with only a thin smoke tint. Tabs, the address bar and buttons are lighter panes
+  with a bright top edge, like real glass. Menus, panels and tooltips (main menu, downloads,
+  extensions, site info, tab previews, the address bar's *Search with* menu) use Windows
+  acrylic, and Firefox's violet accent becomes Argon's icy white. Websites stay opaque so
+  they stay readable.
+- **A start page made of glass.** The Argon logo, a small clock, search with a menu of
+  engines (DuckDuckGo, Google, Brave, Startpage) and shortcuts shown as each site's real
+  icon. The page has no background of its own: its tab is see-through, so the window's
+  glass is the background. The search bar and buttons are liquid glass, with bright rims, a
+  highlight that follows the pointer and a springy press. Press `/` to search.
+- **Instant new tabs.** The start page is kept loaded in the background, the way Firefox
+  keeps its own new tab page, so a new tab shows it at once (about 50 ms).
+- **Half-life tabs.** Tabs you haven't looked at fade in three steps, then sleep to free
+  memory. Click to wake them.
+- **Light on resources.** Fewer background processes than stock Firefox, no hidden new-tab
+  feeds, no default-browser agent and no background AI models (see the table below).
+- **Faster networking.** More parallel connections, no request pacing, a 10,000-entry DNS
+  cache and longer DNS and TLS caches.
+- **Argon's own loading animation.** An electron orbits its nucleus in the tab's icon spot
+  (slow and dim while connecting, fast and bright once data arrives), a glint of light
+  crosses the tab's glass, and a last sheen marks the page as done.
+- **Argon's own look.** Argon's logo replaces Firefox's in the window, taskbar, About
+  dialog, Settings, private windows and panels. The fox mascot is gone and the interface
+  says *Argon*.
+- **Portable.** Everything, profile included, lives in `dist\Argon`, separate from any
+  installed Firefox.
+
+All settings are defaults, not locks: change anything in Settings or `about:config`.
+
+## Argon vs. stock Firefox
+
+| | Firefox defaults | Argon |
+|---|---|---|
+| Spare page processes kept waiting | 3 | 1 |
+| Processes per site | up to 4 | 1 |
+| 6 tabs on 2 sites (measured) | 11 processes, ~960 MB | 7 processes, ~750 MB |
+| New-tab background feeds (weather, stories, sponsored tiles) | on | off |
+| Default-browser agent | on | off |
+| Background AI models (smart tab groups, link previews, chatbot) | on | off, re-enable in Settings > AI controls |
+| Telemetry, studies, sponsored content | on | off |
+| Unused tabs | stay in memory | sleep after 30 minutes (Half-life) |
+| Tracking protection | standard | strict |
+| Default search | Google | DuckDuckGo |
+
+## Requirements
+
+- **Windows 10 or 11.** The glass needs Windows 11; on Windows 10 the frame is solid dark
+  grey.
+- **Visual Studio 2022** (the free Build Tools are enough) with the **Desktop development
+  with C++** workload, to compile the launcher.
+- An internet connection for the first build, to download Firefox and uBlock Origin.
 
 ## Build and run
 
-Needs Windows 10/11 and Visual Studio 2022 (Build Tools are enough) with the **Desktop development with C++** workload.
+From the project folder, in PowerShell:
 
 ```powershell
 .\build.ps1
 ```
 
-Then start `dist\Argon\Argon.exe`. Use `.\build.ps1 -Shortcut` to also add Argon to the Start menu.
+Then start `dist\Argon\Argon.exe`. Use `.\build.ps1 -Shortcut` to also add Argon to the
+Start menu.
 
-The build downloads the latest official Firefox (it refuses any installer not validly signed by Mozilla) and uBlock Origin from addons.mozilla.org, caches both in `.cache`, compiles the C++ launcher with MSVC, and assembles `dist\Argon`. Re-run it any time to update. Your profile is kept.
+The build:
 
-## What Argon adds
+1. downloads the latest official Firefox and refuses any installer that isn't validly
+   signed by Mozilla;
+2. downloads uBlock Origin from addons.mozilla.org;
+3. draws the Argon logo and compiles `Argon.exe` with MSVC;
+4. assembles everything in `dist\Argon`.
 
-| | |
-|---|---|
-| **uBlock Origin built in** | Bundled for an instant offline first run, locked on by policy, enabled in private windows, button pinned to the toolbar. |
-| **Frosted glass everywhere** | Clear, colourless Windows 11 acrylic across the whole window frame, with only a thin smoke tint. Tabs, the address bar and buttons are lighter panes with a bright top edge, like real glass. Menus, panels (main menu, downloads, extensions, site info, tab previews, the address bar's "Search with" menu) and tooltips use Windows acrylic; if panels ever look wrong, set `argon.glass.popups` to `false` in `about:config`. Dialogs over a tab or in Settings are frosted too, and Firefox's violet accent is replaced by Argon's icy white everywhere. The built-in pages (Settings, Add-ons, Downloads, Passwords, Protections, Processes, about:config, error pages and others) sit on your own wallpaper, blurred. Websites stay opaque so they stay readable. |
-| **Half-life tabs** | Tabs you haven't looked at fade in three steps, then sleep to free memory. Click to wake them. Set the time in `about:config` → `argon.halflife.minutes` (default 30, `0` turns it off). Pinned tabs, tabs playing audio, picture-in-picture and tabs sharing a camera, mic or screen are never put to sleep. |
-| **Argon start page** | Minimal: the Argon logo, a small clock, search with a frosted menu of engines (DuckDuckGo, Google, Brave, Startpage), and shortcuts shown as each site's real icon (the name shows on hover). The search bar and buttons are liquid glass: clear, with bright rims, a highlight that follows the pointer, and a springy press. Press `/` to search. The page has no background of its own: its tab is see-through, so the window's frosted glass is the background. Websites stay opaque. It is kept loaded in the background, the way Firefox keeps its own new tab page, so a new tab shows it at once. |
-| **Speed, light on resources** | More parallel connections, no request pacing, bigger DNS cache (10,000 entries) and longer DNS/TLS caches, bigger GPU canvas and font caches. Lighter than Firefox in the background: one spare page process waiting instead of three, one process per site instead of four for tabs of the same site (6 tabs on 2 sites: 7 processes and about 750 MB, Firefox 11 and 960 MB), no hidden new-tab feeds (Argon has its own start page), no default-browser agent, no background AI models (turn them back on in Settings > AI controls), no telemetry, studies, sponsored content or nags, and Half-life memory release. Every setting is checked to exist in the bundled Firefox. |
-| **Feel** | Springy smooth scrolling, instant fullscreen, and Argon's own loading animation: an electron orbits its nucleus in the tab's icon spot (slow and dim while connecting, fast and bright once data arrives), a glint of light moves across the tab's glass, and one last sheen crosses it when the page is done. |
-| **Privacy** | Strict tracking protection (cryptominers, fingerprinters, email trackers), DuckDuckGo as default search, telemetry and studies off. |
-| **Argon's own look** | Argon's logo (an electron orbiting a frosted nucleus) replaces Firefox's everywhere: the window, taskbar and Argon.exe icons, the About dialog, Settings, the private window page, the sidebar, panels and the passwords page. Firefox's fox mascot is gone too, and the interface says "Argon". Firefox is still named where it matters: the About dialog's trademark line, Mozilla account, websites (the browser tells sites it is Firefox, so they work), and troubleshooting pages. |
-| **Portable** | Everything, profile included, lives in `dist\Argon`. Separate from any installed Firefox. |
+Downloads are cached in `.cache`. Re-run `.\build.ps1` any time to update; your profile is
+kept.
 
-All settings are defaults, not locks. Change anything in Settings or `about:config`.
+## Settings worth knowing
 
-**Shortcut icons** come from DuckDuckGo's icon service (`icons.duckduckgo.com`), so the addresses of your shortcuts (only the site names, like `github.com`) are sent there. Offline, shortcuts show their initial instead.
+| Setting (`about:config`) | Default | What it does |
+|---|---|---|
+| `argon.halflife.minutes` | `30` | Minutes until an unused tab sleeps. `0` turns Half-life off. |
+| `argon.glass.popups` | `true` | Acrylic menus, panels and tooltips. Set to `false` if panels ever look wrong. |
 
-**Wallpaper glass** (built-in pages) copies your current Windows wallpaper into Argon's profile (`data\profile\chrome\argon\wallpaper`) at startup when it changes. It never leaves your PC.
+Half-life never puts to sleep pinned tabs, tabs playing audio, picture-in-picture, or tabs
+sharing a camera, microphone or screen.
 
-**Toolbar:** Argon removes Firefox's sidebar, account and tab-search buttons once, on first start. Put any of them back with right-click on the toolbar > Customize Toolbar.
+Argon removes Firefox's sidebar, account and tab-search buttons once, on the first start.
+Put any of them back with right-click on the toolbar > **Customize Toolbar**.
 
-## Layout
+## How it works
 
+Argon never edits Firefox's own files, so Firefox's updates can't break it:
+
+- **`argon.cfg`** runs at startup through Firefox's autoconfig. It sets the engine
+  preferences, loads the Argon interface (`argon.css`), lays Argon's name and logos over
+  Firefox's, sets up the start page and Half-life tabs, and keeps the start page preloaded.
+- **`policies.json`** installs uBlock Origin and turns off telemetry and studies. This is
+  why Settings shows *"Your browser is being managed by your organization"*.
+- **`Argon.exe`** puts the Argon icon and name on `core\firefox.exe` and
+  `core\private_browsing.exe` (so the taskbar shows Argon) and keeps Mozilla's originals as
+  `*.exe.mozilla`. After a Firefox update it does this again on the next start. This
+  removes Mozilla's signature from those two files. If a branded file ever fails to start,
+  Argon.exe restores the originals, starts Firefox's own file and writes
+  `core\argon-unbranded` so it stops trying; delete that file to try again.
+
+Firefox is still named where it matters: the About dialog's trademark line, Mozilla
+account, the identity the browser sends to websites (so sites keep working) and
+troubleshooting pages.
+
+## Project layout
+
+```text
+.
+├── build.ps1                        Builds dist\Argon
+└── src/
+    ├── branding/make-icon.ps1       Draws the Argon logo (.ico and .png, normal and private)
+    ├── launcher/argon.cpp, .rc      Argon.exe: native C++ launcher (static CRT)
+    └── core/                        Copied over the Firefox install
+        ├── argon.cfg                Engine prefs and privileged setup
+        ├── defaults/pref/autoconfig.js   Loads argon.cfg
+        ├── distribution/policies.json    uBlock Origin, telemetry off, tracking protection
+        └── argon/
+            ├── chrome/argon.css     The Argon interface and frosted built-in pages
+            ├── home/index.html      The start page
+            ├── branding/            Logo files, wordmark, About dialog style, brand names
+            └── l10n/                Brand names for Firefox's translated text
 ```
-build.ps1                     builds dist\Argon
-src/core/                     copied over the Firefox install
-  argon.cfg                   engine prefs + privileged setup (theme, branding, start page,
-                              search, wallpaper glass, Half-life tabs)
-  defaults/pref/autoconfig.js loads argon.cfg
-  distribution/policies.json  uBlock Origin, telemetry off, tracking protection
-  argon/chrome/argon.css      the Argon interface and frosted built-in pages
-  argon/home/index.html       the start page (resource://argon/home/index.html)
-  argon/branding/             logo files, wordmark, About dialog style, brand names
-  argon/l10n/                 brand names for Firefox's translated text
-src/launcher/argon.cpp, .rc   Argon.exe: native C++ launcher (static CRT, no runtime needed)
-src/branding/make-icon.ps1    draws the Argon logo (.ico and .png, normal and private)
-```
 
-## Notes
+## Privacy
 
-- The blur needs Windows 11. On Windows 10 the frame is solid dark grey.
-- Firefox's own updater keeps the engine patched. Argon's files survive updates.
-- Settings shows "Your browser is being managed by your organization": that's how Firefox labels the policies Argon uses to lock uBlock Origin on and turn telemetry off.
-- Argon never edits Firefox's own files, so updates can't break it. The Firefox name and logos are swapped at startup by `argon.cfg`. `Argon.exe` puts the Argon icon and name on `core\firefox.exe` and `core\private_browsing.exe` (so the taskbar shows Argon) and keeps Mozilla's originals as `*.exe.mozilla`. After a Firefox update it does this again on the next start. This removes Mozilla's signature from those two exes. If a branded exe ever fails to start, Argon.exe restores the originals, starts Firefox's exe and writes `core\argon-unbranded` so it stops trying; delete that file to try again.
+- **Telemetry, studies and sponsored content are off**, and tracking protection is set to
+  strict (cryptominers, fingerprinters, email trackers). DuckDuckGo is the default search.
+- **Shortcut icons** on the start page come from DuckDuckGo's icon service
+  (`icons.duckduckgo.com`). Only the site names of your shortcuts, like `github.com`, are
+  sent there. Offline, shortcuts show their initial instead.
+- **Wallpaper glass.** Settings and the other built-in pages sit on your Windows wallpaper,
+  blurred. Argon copies the wallpaper into its profile
+  (`data\profile\chrome\argon\wallpaper`) at startup when it changes. It never leaves your
+  PC.
+
+## Credits
+
+Argon is built on [Mozilla Firefox](https://www.mozilla.org/firefox/) (MPL 2.0) and bundles
+[uBlock Origin](https://github.com/gorhill/uBlock) (GPL-3.0). Both are downloaded unmodified
+at build time and keep their own licenses. Firefox and the Firefox logos are trademarks of
+the Mozilla Foundation; Argon is not affiliated with or endorsed by Mozilla.
