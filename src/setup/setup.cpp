@@ -444,7 +444,9 @@ bool Excluded(const std::wstring& relative, bool directory) {
         const size_t n = std::wcslen(suffix);
         return leaf.size() >= n && leaf.compare(leaf.size() - n, n, suffix) == 0;
     };
-    return leaf == L"argon-unbranded" || leaf == L"uninstall.exe" || endsWith(L".argon-new") || endsWith(L".part");
+    // uninstall.update is the updater's log: it names folders of the PC that built Argon.
+    return leaf == L"argon-unbranded" || leaf == L"uninstall.exe" || leaf == L"uninstall.update" ||
+           endsWith(L".argon-new") || endsWith(L".part");
 }
 
 void Collect(const std::wstring& root, const std::wstring& relative, std::vector<std::wstring>& out) {

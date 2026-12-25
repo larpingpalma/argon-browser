@@ -48,8 +48,10 @@ every update.
 - **Argon's own look.** Argon's logo replaces Firefox's in the window, taskbar, About
   dialog, Settings, private windows and panels. The fox mascot is gone and the interface
   says *Argon*.
-- **Portable.** Everything, profile included, lives in `dist\Argon`, separate from any
-  installed Firefox.
+- **Its own installer.** A glass setup wizard that installs without administrator rights and
+  can bring your data over from another browser, Firefox and Chromium forks included.
+- **Self-contained.** Everything, profile included, lives in Argon's own folder, separate
+  from any installed Firefox.
 
 All settings are defaults, not locks: change anything in Settings or `about:config`.
 
@@ -76,8 +78,18 @@ All settings are defaults, not locks: change anything in Settings or `about:conf
 ## Install
 
 Download **`ArgonSetup.exe`** from the
-[Releases](https://github.com/larpingpalma/argon-browser/releases/latest) page and run it to
-install Argon for the current user (with Start menu and Apps & features integration).
+[Releases](https://github.com/larpingpalma/argon-browser/releases/latest) page and run it. It
+installs Argon for the current user in `%LOCALAPPDATA%\Programs\Argon` (you can pick another
+folder) and adds it to the Start menu, Apps & features and, if you like, Default apps.
+
+The file is not signed, so Windows SmartScreen may warn you on the first start. Choose
+**More info > Run anyway** if you trust the source.
+
+To update Argon itself, run a newer `ArgonSetup.exe`; your data stays. The Firefox engine
+updates on its own. To remove Argon, use Apps & features. Your browsing data is kept unless
+you turn on **Also delete my browsing data**.
+
+### Bring your data along
 
 Setup can also bring over your bookmarks, history, passwords, autofill, payment cards and
 cookies. It finds the browsers on your PC, forks included, and shows how much each one holds:
@@ -121,6 +133,10 @@ Argon never edits Firefox's own files, so Firefox's updates can't break it:
   removes Mozilla's signature from those two files. If a branded file ever fails to start,
   Argon.exe restores the originals, starts Firefox's own file and writes
   `core\argon-unbranded` so it stops trying; delete that file to try again.
+- **One profile.** `Argon.exe`, the taskbar menu and links from other apps all open the same
+  Argon profile. Firefox's own shortcuts would skip `Argon.exe` and open a second, empty
+  profile, so Argon stops Firefox from creating them and hides its icon picker, which makes
+  the same kind. Setup removes any that an older Argon left behind.
 
 Firefox is still named where it matters: the About dialog's trademark line, Mozilla
 account, the identity the browser sends to websites (so sites keep working) and
@@ -134,6 +150,7 @@ troubleshooting pages.
     ├── branding/make-icon.ps1       Draws the Argon logo (.ico and .png, normal and private)
     ├── launcher/argon.cpp, .rc      Argon.exe: native C++ launcher (static CRT)
     ├── setup/                       ArgonSetup.exe: native C++ installer wizard
+    │   └── brands/                  Browser icons for the import page
     └── core/                        Copied over the Firefox install
         ├── argon.cfg                Engine prefs and privileged setup
         ├── defaults/pref/autoconfig.js   Loads argon.cfg
@@ -162,4 +179,6 @@ troubleshooting pages.
 Argon is built on [Mozilla Firefox](https://www.mozilla.org/firefox/) (MPL 2.0) and bundles
 [uBlock Origin](https://github.com/gorhill/uBlock) (GPL-3.0). Both are downloaded unmodified
 at build time and keep their own licenses. Firefox and the Firefox logos are trademarks of
-the Mozilla Foundation; Argon is not affiliated with or endorsed by Mozilla.
+the Mozilla Foundation; Argon is not affiliated with or endorsed by Mozilla. The other
+browser names and icons on Setup's import page are trademarks of their owners and only show
+which browser is which.
