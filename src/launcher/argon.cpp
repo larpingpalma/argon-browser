@@ -70,6 +70,18 @@ std::wstring QuoteArgument(const std::wstring& arg) {
     return quoted;
 }
 
+// Whether an argument is the given flag, in any form the engine accepts.
+bool IsFlag(const wchar_t* argument, const wchar_t* name) {
+    if (*argument != L'-' && *argument != L'/') {
+        return false;
+    }
+    ++argument;
+    if (argument[-1] == L'-' && *argument == L'-') {
+        ++argument;
+    }
+    return _wcsicmp(argument, name) == 0;
+}
+
 bool FileExists(const std::wstring& path) {
     const DWORD attributes = GetFileAttributesW(path.c_str());
     return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
@@ -528,10 +540,26 @@ int WINAPI wWinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ PWSTR, _In_ int) {
         return 1;
     }
 
-    // engine -profile <profile> <every argument Argon.exe was given>
+    // Windows opens links with "Argon.exe -osint -url <link>". The engine only
+    // accepts -osint with nothing else on the command line, so with -profile it
+    // would refuse to start. The same strict check is made here instead: it keeps
+    // a badly escaped link from adding arguments of its own.
+    int first = 1;
+    for (int i = 1; argv && i < argc; ++i) {
+        if (IsFlag(argv[i], L"osint")) {
+            if (i != 1 || argc != 4 || !(IsFlag(argv[2], L"url") || IsFlag(argv[2], L"private-window"))) {
+                LocalFree(argv);
+                return 127;  // what the engine returns
+            }
+            first = 2;
+            break;
+        }
+    }
+
+    // engine -profile <profile> <the arguments Argon.exe was given>
     std::wstring commandLine = QuoteArgument(engine) + L" -profile " + QuoteArgument(profile);
     if (argv) {
-        for (int i = 1; i < argc; ++i) {
+        for (int i = first; i < argc; ++i) {
             commandLine += L' ';
             commandLine += QuoteArgument(argv[i]);
         }

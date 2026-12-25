@@ -77,9 +77,21 @@ All settings are defaults, not locks: change anything in Settings or `about:conf
 
 Download **`ArgonSetup.exe`** from the
 [Releases](https://github.com/larpingpalma/argon-browser/releases/latest) page and run it to
-install Argon for the current user (with Start menu and Apps & features integration). You can
-also optionally import bookmarks, history, passwords, autofill, payment cards, and cookies
-from another browser during setup.
+install Argon for the current user (with Start menu and Apps & features integration).
+
+Setup can also bring over your bookmarks, history, passwords, autofill, payment cards and
+cookies. It finds the browsers on your PC, forks included, and shows how much each one holds:
+
+- **Firefox and its forks** (Zen, LibreWolf, Waterfox, Floorp and others): Setup copies the
+  data while it installs, once that browser is closed. If Argon already has data of the same
+  kind, the old files are kept in `data\profile-backup`. Payment cards come over from Firefox
+  only; forks keep them locked to themselves.
+- **Chromium browsers** (Chrome, Edge, Brave, Opera, Vivaldi, Arc and others): Argon imports
+  the data the first time it opens and tells you what came over. Close the other browser
+  first. Chrome and Edge lock payment cards, and newer passwords and cookies, to themselves;
+  no other browser can read those.
+
+Everything stays on your PC.
 
 ## Settings worth knowing
 

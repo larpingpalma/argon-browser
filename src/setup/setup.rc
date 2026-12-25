@@ -4,6 +4,19 @@
 1 ICON "argon.ico"
 101 RCDATA "argon-256.png"
 
+// Browser icons for the import page, for browsers whose program is gone (Firefox's
+// own import wizard shows the same ones). An installed browser shows its own icon.
+110 RCDATA "brands\\chrome.png"
+111 RCDATA "brands\\edge.png"
+112 RCDATA "brands\\brave.png"
+113 RCDATA "brands\\opera.png"
+114 RCDATA "brands\\operagx.png"
+115 RCDATA "brands\\vivaldi.png"
+116 RCDATA "brands\\chromium.png"
+117 RCDATA "brands\\arc.png"
+118 RCDATA "brands\\canary.png"
+119 RCDATA "brands\\firefox.png"
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION 3,0,0,0
  PRODUCTVERSION 3,0,0,0
