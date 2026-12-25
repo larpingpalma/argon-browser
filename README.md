@@ -5,6 +5,7 @@
 ![Launcher: C++](https://img.shields.io/badge/Launcher-C%2B%2B%20(MSVC)-00599C?logo=cplusplus&logoColor=white)
 [![uBlock Origin built in](https://img.shields.io/badge/uBlock%20Origin-built%20in-800000)](https://github.com/gorhill/uBlock)
 ![Telemetry: off](https://img.shields.io/badge/Telemetry-off-2E7D32)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 
 **A fast, private, frosted-glass browser built on Firefox. Element 18: inert to trackers.**
 
@@ -146,6 +147,7 @@ troubleshooting pages.
 
 ```text
 .
+├── LICENSE                          GNU General Public License v3.0
 └── src/
     ├── branding/make-icon.ps1       Draws the Argon logo (.ico and .png, normal and private)
     ├── launcher/argon.cpp, .rc      Argon.exe: native C++ launcher (static CRT)
@@ -182,3 +184,10 @@ at build time and keep their own licenses. Firefox and the Firefox logos are tra
 the Mozilla Foundation; Argon is not affiliated with or endorsed by Mozilla. The other
 browser names and icons on Setup's import page are trademarks of their owners and only show
 which browser is which.
+
+## License
+
+Argon's own code is licensed under the **GNU General Public License v3.0**. You may use,
+modify and distribute it under the terms of that license; derivative works must also be
+released under GPL-3.0. See [LICENSE](LICENSE) for the full text. It does not cover Firefox,
+uBlock Origin or the other browsers' icons, which stay under their owners' terms.
